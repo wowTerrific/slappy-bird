@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Slappy Bird — A mobile-first browser Flappy Bird clone with authentic original Game Boy (DMG-01) aesthetics, chiptune Web Audio, and local browser persistence.">
+  <meta name="theme-color" content="#1d231d">
+  <title>SLAPPY BIRD — DMG-01 Edition</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-wrap" id="page-wrap">
+    <!-- Compact Retro Utility Bar -->
+    <header class="utility-bar" aria-label="Quick display and sound controls">
+      <button type="button" class="util-btn" id="btn-palette" title="Cycle Game Boy palette (Shift)">
+        <span class="util-k">CLR</span> <span id="lbl-palette">DMG-01</span>
+      </button>
+      <button type="button" class="util-btn" id="btn-mute" title="Toggle sound (M)">
+        <span class="util-k">SFX</span> <span id="lbl-audio">ON</span>
+      </button>
+      <button type="button" class="util-btn" id="btn-compact" title="Switch between Game Boy shell and large LCD view">
+        <span class="util-k">VIEW</span> <span id="lbl-view">DMG</span>
+      </button>
+      <button type="button" class="util-btn util-btn-accent" id="btn-fullscreen" title="Toggle Full Screen (F)">
+        <span id="lbl-fullscreen">FULL</span>
+      </button>
+    </header>
+
+    <!-- Floating Exit Pill shown only while in Full Screen mode -->
+    <div class="fs-controls" id="fs-controls" aria-label="Full screen controls">
+      <button type="button" class="fs-pill" id="btn-fs-pause" aria-label="Pause or Menu">PAUSE</button>
+      <button type="button" class="fs-pill" id="btn-fs-exit" aria-label="Exit Full Screen">EXIT</button>
+    </div>
+
+    <!-- Authentic Original Game Boy (DMG-01) Shell -->
+    <main class="gameboy-shell" id="gameboy-shell" aria-label="Slappy Bird Game Boy console">
+      <!-- Molded top grooves -->
+      <div class="shell-top-bar" aria-hidden="true">
+        <span class="shell-groove"></span>
+        <span class="shell-off-on">&larr; OFF &bull; ON &rarr;</span>
+        <span class="shell-groove"></span>
+      </div>
+
+      <!-- Recessed Dark-Gray Screen Lens -->
+      <section class="screen-lens" aria-label="Game Boy LCD Screen">
+        <div class="lens-header" aria-hidden="true">
+          <div class="lens-stripes">
+            <span class="stripe-magenta"></span>
+            <span class="stripe-navy"></span>
+          </div>
+          <span class="lens-caption">DOT MATRIX WITH STEREO SOUND</span>
+          <div class="lens-stripes lens-stripes-right">
+            <span class="stripe-magenta"></span>
+            <span class="stripe-navy"></span>
+          </div>
+        </div>
+
+        <div class="lens-body">
+          <div class="battery-col" aria-hidden="true">
+            <span class="battery-led"></span>
+            <span class="battery-label">BATTERY</span>
+          </div>
+
+          <div class="lcd-well lcd-grid-on" id="lcd-well">
+            <canvas
+              id="game-canvas"
+              width="160"
+              height="144"
+              tabindex="0"
+              role="application"
+              aria-label="Slappy Bird Game Boy screen. Tap or press Space to slap."
+            ></canvas>
+            <div class="lcd-grid-overlay" aria-hidden="true"></div>
+            <div class="lcd-glass-glare" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Embossed Console Logo -->
+      <div class="shell-brand" aria-hidden="true">
+        <span class="brand-main">SLAPPY BIRD</span>
+        <span class="brand-sub">GAME BOY<sub>TM</sub></span>
+      </div>
+
+      <!-- Handheld Controls Deck -->
+      <div class="controls-deck">
+        <!-- Primary Handheld Controls (D-Pad + A/B) -->
+        <section class="controls-main" aria-label="Game Boy Controls">
+          <!-- Cross D-Pad -->
+          <div class="dpad" role="group" aria-label="Directional Pad">
+            <button type="button" class="dpad-btn dpad-up" data-btn="up" aria-label="Up"></button>
+            <button type="button" class="dpad-btn dpad-down" data-btn="down" aria-label="Down"></button>
+            <button type="button" class="dpad-btn dpad-left" data-btn="left" aria-label="Left"></button>
+            <button type="button" class="dpad-btn dpad-right" data-btn="right" aria-label="Right"></button>
+            <div class="dpad-center" aria-hidden="true"></div>
+          </div>
+
+          <!-- Angled B / A Action Buttons -->
+          <div class="ab-group" role="group" aria-label="Action Buttons">
+            <div class="ab-unit">
+              <button type="button" class="ab-btn" data-btn="b" aria-label="B Button (Back)"></button>
+              <span class="ab-label" aria-hidden="true">B</span>
+            </div>
+            <div class="ab-unit">
+              <button type="button" class="ab-btn" data-btn="a" aria-label="A Button (Slap)"></button>
+              <span class="ab-label" aria-hidden="true">A</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SELECT & START Pill Buttons -->
+        <section class="controls-meta" aria-label="Select and Start Buttons">
+          <div class="pill-unit">
+            <button type="button" class="pill-btn" data-btn="select" aria-label="Select Button (Cycle Palette)"></button>
+            <span class="pill-label" aria-hidden="true">SELECT</span>
+          </div>
+          <div class="pill-unit">
+            <button type="button" class="pill-btn" data-btn="start" aria-label="Start Button (Play or Pause)"></button>
+            <span class="pill-label" aria-hidden="true">START</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Iconic Bottom-Right Speaker Grille -->
+      <div class="speaker-grille" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </main>
+
+    <!-- Desktop Keyboard Shortcut Reference (hidden on touch phones) -->
+    <footer class="controls-legend" aria-label="Keyboard controls">
+      <span><kbd>SPACE</kbd>/<kbd>W</kbd>/<kbd>&uarr;</kbd> Slap</span>
+      <span><kbd>P</kbd>/<kbd>ENTER</kbd> Pause</span>
+      <span><kbd>B</kbd>/<kbd>ESC</kbd> Back</span>
+      <span><kbd>SHIFT</kbd> Color</span>
+      <span><kbd>M</kbd> Mute</span>
+      <span><kbd>F</kbd> Full Screen</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

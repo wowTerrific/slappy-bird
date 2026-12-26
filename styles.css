@@ -1,0 +1,901 @@
+:root {
+  --bg-backdrop: #1d231d;
+  --bg-backdrop-radial: #2d362a;
+  --shell-light: #e2e0d7;
+  --shell-base: #d3d0c4;
+  --shell-shadow: #aaa79a;
+  --shell-dark: #848174;
+  --lens-base: #5b5f6c;
+  --lens-dark: #414550;
+  --stripe-magenta: #882257;
+  --stripe-navy: #243673;
+  --btn-ab: #9c1a4e;
+  --btn-ab-dark: #6f1036;
+  --btn-dpad: #222428;
+  --btn-pill: #6d7079;
+  --brand-navy: #273775;
+  --lcd-bg: #9bbc0f;
+  --lcd-ink: #0f380f;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  background: radial-gradient(circle at 50% 25%, var(--bg-backdrop-radial) 0%, var(--bg-backdrop) 72%);
+  color: #d6dcd0;
+  font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  overscroll-behavior: none;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* ===========================================================================
+   MOBILE-FIRST BASE LAYOUT (Phone Portrait First: Edge-to-Edge 100dvh)
+   =========================================================================== */
+.page-wrap {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow: hidden;
+}
+
+/* Compact Mobile-First Top Utility Strip */
+.utility-bar {
+  width: 100%;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 6px 8px;
+  background: rgba(20, 25, 20, 0.92);
+  border-bottom: 1px solid #3c463a;
+  z-index: 10;
+}
+
+.util-btn {
+  appearance: none;
+  border: 1.5px solid #4d584b;
+  background: #273026;
+  color: #d6e3cb;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 6px 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 0 #141913;
+  transition: transform 60ms ease, background-color 120ms ease;
+}
+
+.util-btn .util-k {
+  opacity: 0.72;
+  font-size: 9.5px;
+}
+
+.util-btn-accent {
+  border-color: #7c9a5e;
+  background: #2e3d28;
+  color: #eef8e2;
+}
+
+.util-btn:hover {
+  background: #323e31;
+  color: #edf7e2;
+}
+
+.util-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+
+/* Floating Fullscreen Controls (hidden unless body.is-fullscreen) */
+.fs-controls {
+  display: none;
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  z-index: 1001;
+  gap: 6px;
+}
+
+.fs-pill {
+  appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 24, 15, 0.68);
+  color: #eaf5df;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.fs-pill:active {
+  transform: scale(0.95);
+}
+
+/* ---------------------------------------------------------------------------
+   Game Boy Console Shell (Mobile-First: Fills Phone Height & Width Cleanly)
+   --------------------------------------------------------------------------- */
+.gameboy-shell {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(155deg, var(--shell-light) 0%, var(--shell-base) 58%, #c7c4b7 100%);
+  padding: 8px 10px 10px;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.7),
+    inset -3px -4px 8px rgba(70, 68, 58, 0.3);
+  overflow: hidden;
+}
+
+.shell-top-bar {
+  display: none;
+}
+
+/* Screen Lens & 160x144 LCD */
+.screen-lens {
+  flex: 0 1 auto;
+  width: 100%;
+  background: linear-gradient(160deg, #656a78 0%, var(--lens-base) 55%, var(--lens-dark) 100%);
+  border-radius: 8px 8px 22px 8px;
+  padding: 6px 8px 8px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.lens-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.lens-stripes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.lens-stripes-right {
+  flex: 0.35;
+}
+
+.stripe-magenta {
+  display: block;
+  height: 2px;
+  background: var(--stripe-magenta);
+}
+
+.stripe-navy {
+  display: block;
+  height: 2px;
+  background: var(--stripe-navy);
+}
+
+.lens-caption {
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #cfd3dd;
+  white-space: nowrap;
+}
+
+.lens-body {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 5px;
+  padding-right: 4px;
+}
+
+.battery-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.battery-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a80 0%, #e51c23 55%, #8a0e12 100%);
+  box-shadow: 0 0 7px rgba(255, 45, 45, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.battery-label {
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #c8ccd6;
+}
+
+.lcd-well {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, calc(50dvh * 160 / 144));
+  aspect-ratio: 160 / 144;
+  background: var(--lcd-bg);
+  border: 3px solid #2a2e25;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow:
+    inset 3px 3px 6px rgba(0, 0, 0, 0.38),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.14);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+
+.lcd-grid-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image:
+    linear-gradient(to right, rgba(15, 56, 15, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 56, 15, 0.14) 1px, transparent 1px);
+  background-size: calc(100% / 160) calc(100% / 144);
+  transition: opacity 150ms ease;
+}
+
+.lcd-well.lcd-grid-on .lcd-grid-overlay {
+  opacity: 1;
+}
+
+.lcd-glass-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 38%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+}
+
+/* Embossed Brand Logo */
+.shell-brand {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 5px 4px 2px;
+  color: var(--brand-navy);
+}
+
+.brand-main {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.brand-sub {
+  font-size: 13px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
+
+.brand-sub sub {
+  font-size: 6px;
+  font-style: normal;
+  vertical-align: baseline;
+}
+
+/* Controls Deck (fills remaining thumb zone cleanly on any phone height) */
+.controls-deck {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 2px 4px 4px;
+}
+
+.controls-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+.dpad {
+  position: relative;
+  width: clamp(88px, 24vw, 106px);
+  height: clamp(88px, 24vw, 106px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(130, 128, 118, 0.25) 0%, rgba(130, 128, 118, 0.08) 64%, transparent 70%);
+}
+
+.dpad-btn {
+  position: absolute;
+  appearance: none;
+  border: none;
+  padding: 0;
+  background: linear-gradient(145deg, #32353b 0%, var(--btn-dpad) 65%, #15171a 100%);
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.45);
+}
+
+.dpad-up {
+  top: 6%;
+  left: 34%;
+  width: 32%;
+  height: 32%;
+  border-radius: 4px 4px 0 0;
+}
+
+.dpad-down {
+  bottom: 6%;
+  left: 34%;
+  width: 32%;
+  height: 32%;
+  border-radius: 0 0 4px 4px;
+}
+
+.dpad-left {
+  top: 34%;
+  left: 6%;
+  width: 32%;
+  height: 32%;
+  border-radius: 4px 0 0 4px;
+}
+
+.dpad-right {
+  top: 34%;
+  right: 6%;
+  width: 32%;
+  height: 32%;
+  border-radius: 0 4px 4px 0;
+}
+
+.dpad-center {
+  position: absolute;
+  top: 34%;
+  left: 34%;
+  width: 32%;
+  height: 32%;
+  background: var(--btn-dpad);
+  pointer-events: none;
+}
+
+.dpad-center::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 60%, #3a3d45 0%, #17191c 75%);
+}
+
+.dpad-btn:active,
+.dpad-btn.is-pressed {
+  filter: brightness(0.78);
+  transform: scale(0.94);
+}
+
+/* Angled A & B Buttons */
+.ab-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 13px;
+  border-radius: 36px;
+  background: linear-gradient(145deg, rgba(120, 118, 108, 0.22), rgba(255, 255, 255, 0.35));
+  box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.18);
+  transform: rotate(-22deg);
+}
+
+.ab-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ab-btn {
+  appearance: none;
+  border: none;
+  width: clamp(44px, 12.5vw, 52px);
+  height: clamp(44px, 12.5vw, 52px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #c8336e 0%, var(--btn-ab) 52%, var(--btn-ab-dark) 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    0 4px 6px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 45ms ease, box-shadow 45ms ease;
+}
+
+.ab-btn:active,
+.ab-btn.is-pressed {
+  transform: translateY(2px) scale(0.95);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.ab-label {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--brand-navy);
+  letter-spacing: 0.08em;
+}
+
+/* SELECT & START Pill Buttons */
+.controls-meta {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding-right: 14px;
+}
+
+.pill-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: rotate(-22deg);
+}
+
+.pill-btn {
+  appearance: none;
+  border: none;
+  width: 44px;
+  height: 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #868992 0%, var(--btn-pill) 65%, #51535b 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 2px 3px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pill-btn:active,
+.pill-btn.is-pressed {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.pill-label {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--brand-navy);
+}
+
+/* Speaker Grille */
+.speaker-grille {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  gap: 4px;
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.speaker-grille span {
+  width: 3.5px;
+  height: 26px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #626056 0%, #99968a 100%);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.55), 1px 0 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Desktop Keyboard Legend (hidden on mobile by default) */
+.controls-legend {
+  display: none;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 11px;
+  color: #9fad95;
+  text-align: center;
+}
+
+.controls-legend kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid #4c5949;
+  background: #242d23;
+  color: #dce8d2;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ===========================================================================
+   VIEW: LCD MODE (Screen-Focused — Maximizes 160x144 Display)
+   =========================================================================== */
+.gameboy-shell.is-compact {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+}
+
+.gameboy-shell.is-compact .shell-top-bar,
+.gameboy-shell.is-compact .shell-brand,
+.gameboy-shell.is-compact .controls-deck,
+.gameboy-shell.is-compact .speaker-grille,
+.gameboy-shell.is-compact .battery-col,
+.gameboy-shell.is-compact .lens-header {
+  display: none;
+}
+
+.gameboy-shell.is-compact .screen-lens {
+  width: min(100%, calc((100dvh - 68px) * 160 / 144));
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.gameboy-shell.is-compact .lens-body {
+  display: block;
+  padding-right: 0;
+}
+
+.gameboy-shell.is-compact .lcd-well {
+  width: 100%;
+  max-height: none;
+}
+
+/* ===========================================================================
+   TRUE FULL SCREEN MODE (Edge-to-Edge Immersive Game Boy Display)
+   Works via Fullscreen API AND CSS fallback on iOS Safari!
+   =========================================================================== */
+body.is-fullscreen {
+  background: var(--lcd-ink);
+}
+
+body.is-fullscreen .utility-bar,
+body.is-fullscreen .controls-legend,
+body.is-fullscreen .shell-top-bar,
+body.is-fullscreen .shell-brand,
+body.is-fullscreen .controls-deck,
+body.is-fullscreen .speaker-grille,
+body.is-fullscreen .lens-header,
+body.is-fullscreen .battery-col {
+  display: none !important;
+}
+
+body.is-fullscreen .fs-controls {
+  display: flex;
+}
+
+body.is-fullscreen .page-wrap {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  justify-content: center;
+  align-items: center;
+  background: var(--lcd-ink);
+}
+
+body.is-fullscreen .gameboy-shell,
+body.is-fullscreen .gameboy-shell.is-compact {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--lcd-ink);
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.is-fullscreen .screen-lens {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.is-fullscreen .lens-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+body.is-fullscreen .lcd-well {
+  width: min(100vw, calc(100dvh * 160 / 144));
+  height: min(100dvh, calc(100vw * 144 / 160));
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ===========================================================================
+   MOBILE LANDSCAPE HANDHELD MODE (Horizontal Game Boy Layout)
+   =========================================================================== */
+@media (max-height: 540px) and (orientation: landscape) {
+  .utility-bar {
+    padding: 4px 8px;
+  }
+
+  .util-btn {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  .gameboy-shell:not(.is-compact) {
+    display: grid;
+    grid-template-columns: minmax(112px, 1fr) auto minmax(112px, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    gap: 4px 8px;
+    padding: 6px 10px;
+  }
+
+  .gameboy-shell:not(.is-compact) .shell-brand,
+  .gameboy-shell:not(.is-compact) .speaker-grille,
+  .gameboy-shell:not(.is-compact) .lens-header,
+  .gameboy-shell:not(.is-compact) .battery-col {
+    display: none;
+  }
+
+  .gameboy-shell:not(.is-compact) .screen-lens {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: auto;
+    height: 100%;
+    padding: 5px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+  }
+
+  .gameboy-shell:not(.is-compact) .lens-body {
+    display: flex;
+    padding: 0;
+    height: 100%;
+  }
+
+  .gameboy-shell:not(.is-compact) .lcd-well {
+    height: calc(100dvh - 54px);
+    width: auto;
+    aspect-ratio: 160 / 144;
+  }
+
+  .gameboy-shell:not(.is-compact) .controls-deck {
+    display: contents;
+  }
+
+  .gameboy-shell:not(.is-compact) .controls-main {
+    display: contents;
+  }
+
+  .gameboy-shell:not(.is-compact) .dpad {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(96px, 26dvh);
+    height: min(96px, 26dvh);
+  }
+
+  .gameboy-shell:not(.is-compact) .ab-group {
+    grid-column: 3;
+    grid-row: 1;
+    gap: 8px;
+    padding: 6px 8px;
+    transform: rotate(-16deg);
+  }
+
+  .gameboy-shell:not(.is-compact) .ab-btn {
+    width: min(40px, 12.5dvh);
+    height: min(40px, 12.5dvh);
+  }
+
+  .gameboy-shell:not(.is-compact) .controls-meta {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 18px;
+    pointer-events: none;
+  }
+
+  .gameboy-shell:not(.is-compact) .pill-unit {
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* ===========================================================================
+   TABLET & DESKTOP ENHANCEMENTS (>= 641px and >= 600px tall)
+   =========================================================================== */
+@media (min-width: 641px) and (min-height: 600px) {
+  .page-wrap {
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px 14px;
+  }
+
+  .utility-bar {
+    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    border-bottom: none;
+  }
+
+  .util-btn {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+
+  .gameboy-shell {
+    flex: 0 1 auto;
+    width: min(400px, 92vw);
+    max-height: calc(100dvh - 86px);
+    border-radius: 14px 14px 54px 14px;
+    padding: 12px 18px 20px;
+    border: 1px solid #b5b2a4;
+    box-shadow:
+      inset 2px 2px 2px rgba(255, 255, 255, 0.7),
+      inset -4px -5px 8px rgba(70, 68, 58, 0.35),
+      0 20px 44px rgba(0, 0, 0, 0.55),
+      0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .shell-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid rgba(110, 108, 98, 0.25);
+  }
+
+  .shell-groove {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+    background: rgba(110, 108, 98, 0.25);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .shell-off-on {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #7c7a6e;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .screen-lens {
+    border-radius: 10px 10px 30px 10px;
+    padding: 9px 12px 12px;
+  }
+
+  .lens-caption {
+    font-size: 7.5px;
+  }
+
+  .lens-body {
+    grid-template-columns: 28px 1fr;
+    gap: 8px;
+    padding-right: 10px;
+  }
+
+  .battery-led {
+    width: 8px;
+    height: 8px;
+  }
+
+  .battery-label {
+    font-size: 6px;
+  }
+
+  .lcd-well {
+    width: min(100%, calc((100dvh - 340px) * 160 / 144));
+    min-width: 220px;
+  }
+
+  .shell-brand {
+    margin: 8px 4px 10px;
+  }
+
+  .brand-main {
+    font-size: 12px;
+  }
+
+  .brand-sub {
+    font-size: 15px;
+  }
+
+  .dpad {
+    width: 92px;
+    height: 92px;
+  }
+
+  .ab-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .controls-deck {
+    gap: 10px;
+  }
+
+  .gameboy-shell.is-compact {
+    width: min(680px, 94vw);
+    max-height: calc(100dvh - 96px);
+    padding: 0;
+  }
+
+  .gameboy-shell.is-compact .screen-lens {
+    width: min(680px, 92vw, calc((100dvh - 104px) * 160 / 144));
+    padding: 10px;
+  }
+
+  .controls-legend {
+    display: flex;
+  }
+}

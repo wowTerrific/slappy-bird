@@ -1,7 +1,7 @@
 import { SHADE_3, TRANSPARENT } from './constants.js';
 
 /**
- * Authentic crisp 5x7 Game Boy bitmap font + large 8x10 arcade score digits.
+ * Authentic crisp 5x7 retro pixel bitmap font + large 8x10 arcade score digits.
  * Every glyph is 5px wide x 7px tall, rendered with 1px spacing (6px advance).
  */
 export const GLYPHS_5X7 = {
@@ -60,7 +60,7 @@ export const GLYPHS_5X7 = {
   '%': ['##..#', '##.#.', '..#..', '.#...', '#.##.', '#..##', '.....'],
   '\'': ['..#..', '..#..', '.#...', '.....', '.....', '.....', '.....'],
   '&': ['.###.', '#...#', '.##..', '#.#.#', '#..#.', '#..#.', '.##.#'],
-  // Special Game Boy UI icons
+  // Special retro UI icons
   '\u25B6': ['#....', '##...', '###..', '####.', '###..', '##...', '#....'], // ▶ cursor
   '\u266A': ['..###', '..#.#', '..#..', '..#..', '.##..', '###..', '.#...'], // ♪ music note
   '\u2605': ['..#..', '..#..', '#####', '.###.', '.#.#.', '#...#', '.....'], // ★ star
@@ -229,7 +229,7 @@ export function drawText(fb, text, x, y, {
 }
 
 /**
- * Draw crisp outlined Game Boy arcade score digits centered at cx, y.
+ * Draw crisp outlined retro arcade score digits centered at cx, y.
  */
 export function drawBigScore(fb, value, cx, y, {
   fillShade = 0,
@@ -246,7 +246,7 @@ export function drawBigScore(fb, value, cx, y, {
   const offsets = [
     [-1, 0], [1, 0], [0, -1], [0, 1],
     [-1, -1], [1, -1], [-1, 1], [1, 1],
-    [0, 2], [1, 2], // subtle Game Boy drop weight
+    [0, 2], [1, 2], // subtle pixel drop weight
   ];
 
   for (let pass = 0; pass < 2; pass++) {

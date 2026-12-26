@@ -1,7 +1,7 @@
 {
   "name": "slappy-bird",
   "version": "1.0.0",
-  "description": "A browser-based Flappy Bird clone with authentic original Game Boy (DMG-01) aesthetics, chiptune Web Audio, and localStorage persistence.",
+  "description": "A browser-based Flappy Bird clone with authentic 8-bit monochrome handheld aesthetics, chiptune Web Audio, offline QR sharing, and localStorage persistence.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
@@ -10,8 +10,8 @@
   "keywords": [
     "flappy-bird",
     "slappy-bird",
-    "game-boy",
-    "dmg-01",
+    "handheld",
+    "dot-matrix",
     "retro",
     "pixel-art",
     "html5-game",

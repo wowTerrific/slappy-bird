@@ -1,4 +1,4 @@
-// Hand-crafted 4-shade Game Boy pixel art sprites ('.' = transparent, '0'..'3' = shades)
+// Hand-crafted 4-shade retro pixel art sprites ('.' = transparent, '0'..'3' = shades)
 // All playable character sprites are 20x16 px with 5 animation frames:
 // glide, slapDown, wingsUp, dive, bonk.
 
@@ -402,7 +402,7 @@ export const CHONK_BONK = [
 ];
 
 // ---------------------------------------------------------------------------
-// 5. DMG-01 — Flying Retro Game Boy! (Mini handheld with animated face on its
+// 5. POCKET — Flying Retro Handheld! (Mini console with animated face on its
 //    own LCD screen, D-Pad, A/B buttons, and flapping wings!)
 // ---------------------------------------------------------------------------
 

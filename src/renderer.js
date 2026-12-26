@@ -117,7 +117,7 @@ export function renderGame(fb, game) {
       break;
   }
 
-  // Classic Game Boy inverted LCD hit-flash
+  // Classic inverted LCD hit-flash
   if (game.flashTimer > 0.03) {
     fb.invert();
   }
@@ -144,7 +144,7 @@ function drawSkyAndScenery(fb, game, ox, oy) {
     fb.drawSprite(c.sprite, ((c.x + cloudX + 160) % 160) + 140, c.y + oy);
   }
 
-  // Distant Game Boy skyline / pixel hills (0.3x scroll speed)
+  // Distant retro skyline / pixel hills (0.3x scroll speed)
   const hillOffset = Math.floor(game.hillScroll);
   const skyline = [
     { x: 0, w: 18, h: 24 },
@@ -165,7 +165,7 @@ function drawSkyAndScenery(fb, game, ox, oy) {
       if (bx + b.w < 0 || bx >= SCREEN_WIDTH) continue;
       const by = GROUND_Y - b.h + oy;
       fb.fillRect(bx, by, b.w, b.h, SHADE_1);
-      // Tiny Game Boy building windows (shade 0 highlights)
+      // Tiny pixel building windows (shade 0 highlights)
       for (let wy = by + 3; wy < GROUND_Y - 12; wy += 5) {
         for (let wx = bx + 3; wx < bx + b.w - 3; wx += 4) {
           fb.fillRect(wx, wy, 2, 2, SHADE_0);
@@ -194,7 +194,7 @@ function drawGround(fb, game, ox, oy) {
   fb.fillRect(0, gy, SCREEN_WIDTH, 1, SHADE_3);
   fb.fillRect(0, gy + 1, SCREEN_WIDTH, 1, SHADE_0);
 
-  // Classic scrolling diagonal Game Boy grass chevron strip (6px tall)
+  // Classic scrolling diagonal grass chevron strip (6px tall)
   const scroll = Math.floor(game.groundScroll);
   for (let y = 0; y < 6; y++) {
     for (let x = 0; x < SCREEN_WIDTH; x++) {
@@ -215,7 +215,7 @@ function drawGround(fb, game, ox, oy) {
 }
 
 // ---------------------------------------------------------------------------
-// Pipes (Authentic 4-Shade Cylindrical Game Boy Shading)
+// Pipes (Authentic 4-Shade Cylindrical Retro Pixel Shading)
 // ---------------------------------------------------------------------------
 
 function drawPipes(fb, game, ox, oy) {
@@ -347,7 +347,7 @@ function renderBoot(fb, game) {
 
   // Little classic trademark dot / subtitle once logo lands
   if (game.bootTimer >= 0.56) {
-    drawText(fb, 'DMG-SB-01', SCREEN_WIDTH / 2, y + 18, {
+    drawText(fb, 'POCKET-89', SCREEN_WIDTH / 2, y + 18, {
       shade: SHADE_2,
       align: 'center',
     });
@@ -361,7 +361,7 @@ function renderTitle(fb, game) {
   drawText(fb, `HI ${String(game.bestScore).padStart(3, '0')}`, 4, 2, { shade: SHADE_0 });
   drawText(fb, modeTag, SCREEN_WIDTH - 4, 2, { shade: SHADE_1, align: 'right' });
 
-  // Title Logo Banner with Game Boy shadow depth
+  // Title Logo Banner with retro shadow depth
   const bob = Math.round(Math.sin(game.elapsed * 3.5) * 1.2);
   fb.drawWindow(10, 14 + bob, 140, 24, { bg: SHADE_0, border: SHADE_3, inner: SHADE_1, shadow: true });
   drawText(fb, 'SLAPPY BIRD', SCREEN_WIDTH / 2, 19 + bob, {
@@ -387,7 +387,7 @@ function renderTitle(fb, game) {
     drawText(fb, TITLE_MENU_ITEMS[i], 46, itemY, { shade: SHADE_3 });
   }
 
-  // Bottom prompt banner inside ground strip (crisp high-contrast Game Boy pill)
+  // Bottom prompt banner inside ground strip (crisp high-contrast pill)
   const blink = Math.floor(game.elapsed * 2.5) % 2 === 0;
   if (blink) {
     fb.fillRect(24, 130, 112, 11, SHADE_3);
@@ -402,7 +402,7 @@ function renderCharSelect(fb, game) {
   const charId = CHARACTER_ORDER[game.charCursor] || 'slappy';
   const info = CHARACTERS[charId] || CHARACTERS.slappy;
 
-  // Main framed Game Boy window
+  // Main framed retro window
   fb.drawWindow(6, 4, 148, 128, { bg: SHADE_0, border: SHADE_3, inner: SHADE_1, shadow: true });
 
   // Header bar with roster index
@@ -457,7 +457,7 @@ function renderCharSelect(fb, game) {
 function renderReady(fb, game) {
   renderPlayingHud(fb, game);
 
-  // Classic Game Boy "GET READY!" banner
+  // Classic "GET READY!" banner
   fb.drawWindow(26, 26, 108, 22, { bg: SHADE_0, border: SHADE_3, inner: SHADE_1, shadow: true });
   drawText(fb, 'GET READY!', SCREEN_WIDTH / 2, 34, {
     shade: SHADE_3,
@@ -636,7 +636,7 @@ function renderOptions(fb, game) {
   drawText(fb, 'OPTIONS', SCREEN_WIDTH / 2, 11, { shade: SHADE_0, align: 'center' });
 
   const s = game.settings;
-  const paletteName = PALETTES[s.palette]?.name || 'DMG-01';
+  const paletteName = PALETTES[s.palette]?.name || 'CLASSIC';
   const rows = [
     { key: 'mode', label: 'MODE', value: s.mode === MODES.SWAY ? 'SWAY' : 'CLASSIC' },
     { key: 'palette', label: 'COLOR', value: paletteName },

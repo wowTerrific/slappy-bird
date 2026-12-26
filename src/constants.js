@@ -1,4 +1,4 @@
-// Authentic Game Boy (DMG-01) display & Slappy Bird constants
+// Retro 8-bit handheld display & Slappy Bird constants
 
 export const SCREEN_WIDTH = 160;
 export const SCREEN_HEIGHT = 144;
@@ -8,7 +8,7 @@ export const GROUND_Y = SCREEN_HEIGHT - GROUND_HEIGHT; // 128
 export const FIXED_FPS = 60;
 export const FIXED_DT = 1 / FIXED_FPS;
 
-// 2-bit Game Boy shade indices (0 = lightest / LCD bg, 3 = darkest / ink)
+// 2-bit monochrome LCD shade indices (0 = lightest / LCD bg, 3 = darkest / ink)
 export const SHADE_0 = 0;
 export const SHADE_1 = 1;
 export const SHADE_2 = 2;
@@ -19,9 +19,9 @@ export const TRANSPARENT = -1;
 export const PALETTES = {
   dmg: {
     id: 'dmg',
-    name: 'DMG-01',
+    name: 'CLASSIC',
     shades: [
-      [155, 188, 15],  // #9bbc0f - Classic pea-soup green lightest
+      [155, 188, 15],  // #9bbc0f - Classic olive green lightest
       [139, 172, 15],  // #8bac0f - Light green
       [48, 98, 48],    // #306230 - Dark green
       [15, 56, 15],    // #0f380f - Darkest ink green
@@ -41,7 +41,7 @@ export const PALETTES = {
   },
   light: {
     id: 'light',
-    name: 'GB LIGHT',
+    name: 'TEAL LCD',
     shades: [
       [0, 181, 156],   // #00b59c - Electroluminescent teal
       [0, 145, 132],   // #009184
@@ -143,8 +143,8 @@ export const CHARACTERS = {
   },
   dmg: {
     id: 'dmg',
-    name: 'DMG-01',
-    tagline: 'FLYING GAME BOY',
+    name: 'POCKET',
+    tagline: 'FLYING HANDHELD',
     particleStyle: 'pixel',
   },
 };

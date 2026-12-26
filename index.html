@@ -6,38 +6,42 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Slappy Bird — A mobile-first browser Flappy Bird clone with authentic original Game Boy (DMG-01) aesthetics, chiptune Web Audio, and local browser persistence.">
+  <meta name="description" content="Slappy Bird — A mobile-first browser Flappy Bird clone with retro 8-bit monochrome handheld aesthetics, chiptune Web Audio, offline QR sharing, and local browser persistence.">
   <meta name="theme-color" content="#1d231d">
-  <title>SLAPPY BIRD — DMG-01 Edition</title>
+  <title>SLAPPY BIRD — Retro Pocket Edition</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="page-wrap" id="page-wrap">
     <!-- Compact Retro Utility Bar -->
-    <header class="utility-bar" aria-label="Quick display and sound controls">
-      <button type="button" class="util-btn" id="btn-palette" title="Cycle Game Boy palette (Shift)">
-        <span class="util-k">CLR</span> <span id="lbl-palette">DMG-01</span>
+    <header class="utility-bar" aria-label="Quick display, sound, and sharing controls">
+      <button type="button" class="util-btn" id="btn-palette" title="Cycle LCD palette (Shift)">
+        <span class="util-k">CLR</span> <span id="lbl-palette">CLASSIC</span>
       </button>
       <button type="button" class="util-btn" id="btn-mute" title="Toggle sound (M)">
         <span class="util-k">SFX</span> <span id="lbl-audio">ON</span>
       </button>
-      <button type="button" class="util-btn" id="btn-compact" title="Switch between Game Boy shell and large LCD view">
-        <span class="util-k">VIEW</span> <span id="lbl-view">DMG</span>
+      <button type="button" class="util-btn" id="btn-compact" title="Switch between handheld shell and large LCD view">
+        <span class="util-k">VIEW</span> <span id="lbl-view">PAD</span>
+      </button>
+      <button type="button" class="util-btn" id="btn-share" title="Show QR code to share nearby (Q)">
+        <span id="lbl-share">QR</span>
       </button>
       <button type="button" class="util-btn util-btn-accent" id="btn-fullscreen" title="Toggle Full Screen (F)">
         <span id="lbl-fullscreen">FULL</span>
       </button>
     </header>
 
-    <!-- Floating Exit Pill shown only while in Full Screen mode -->
+    <!-- Floating Controls shown only while in Full Screen mode -->
     <div class="fs-controls" id="fs-controls" aria-label="Full screen controls">
+      <button type="button" class="fs-pill" id="btn-fs-share" aria-label="Share QR Code">QR</button>
       <button type="button" class="fs-pill" id="btn-fs-pause" aria-label="Pause or Menu">PAUSE</button>
       <button type="button" class="fs-pill" id="btn-fs-exit" aria-label="Exit Full Screen">EXIT</button>
     </div>
 
-    <!-- Authentic Original Game Boy (DMG-01) Shell -->
-    <main class="gameboy-shell" id="gameboy-shell" aria-label="Slappy Bird Game Boy console">
+    <!-- Retro Monochrome Handheld Shell -->
+    <main class="handheld-shell" id="handheld-shell" aria-label="Slappy Bird retro handheld console">
       <!-- Molded top grooves -->
       <div class="shell-top-bar" aria-hidden="true">
         <span class="shell-groove"></span>
@@ -46,7 +50,7 @@
       </div>
 
       <!-- Recessed Dark-Gray Screen Lens -->
-      <section class="screen-lens" aria-label="Game Boy LCD Screen">
+      <section class="screen-lens" aria-label="Monochrome Dot Matrix LCD Screen">
         <div class="lens-header" aria-hidden="true">
           <div class="lens-stripes">
             <span class="stripe-magenta"></span>
@@ -72,7 +76,7 @@
               height="144"
               tabindex="0"
               role="application"
-              aria-label="Slappy Bird Game Boy screen. Tap or press Space to slap."
+              aria-label="Slappy Bird screen. Tap or press Space to slap."
             ></canvas>
             <div class="lcd-grid-overlay" aria-hidden="true"></div>
             <div class="lcd-glass-glare" aria-hidden="true"></div>
@@ -83,13 +87,13 @@
       <!-- Embossed Console Logo -->
       <div class="shell-brand" aria-hidden="true">
         <span class="brand-main">SLAPPY BIRD</span>
-        <span class="brand-sub">GAME BOY<sub>TM</sub></span>
+        <span class="brand-sub">POCKET-89</span>
       </div>
 
       <!-- Handheld Controls Deck -->
       <div class="controls-deck">
         <!-- Primary Handheld Controls (D-Pad + A/B) -->
-        <section class="controls-main" aria-label="Game Boy Controls">
+        <section class="controls-main" aria-label="Handheld Controls">
           <!-- Cross D-Pad -->
           <div class="dpad" role="group" aria-label="Directional Pad">
             <button type="button" class="dpad-btn dpad-up" data-btn="up" aria-label="Up"></button>
@@ -125,7 +129,7 @@
         </section>
       </div>
 
-      <!-- Iconic Bottom-Right Speaker Grille -->
+      <!-- Bottom-Right Speaker Grille -->
       <div class="speaker-grille" aria-hidden="true">
         <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
@@ -138,8 +142,40 @@
       <span><kbd>B</kbd>/<kbd>ESC</kbd> Back</span>
       <span><kbd>SHIFT</kbd> Color</span>
       <span><kbd>M</kbd> Mute</span>
+      <span><kbd>Q</kbd> Share QR</span>
       <span><kbd>F</kbd> Full Screen</span>
     </footer>
+  </div>
+
+  <!-- Share Nearby QR Code Modal -->
+  <div
+    class="qr-modal"
+    id="qr-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-modal-title"
+    hidden
+  >
+    <div class="qr-card">
+      <div class="qr-header">
+        <span id="qr-modal-title">SHARE NEARBY</span>
+        <button type="button" class="qr-close-x" id="btn-qr-close-x" aria-label="Close QR dialog">&times;</button>
+      </div>
+
+      <p class="qr-subtitle">Point a nearby phone camera to play Slappy Bird!</p>
+
+      <div class="qr-frame">
+        <canvas id="qr-canvas" aria-label="QR code linking to Slappy Bird"></canvas>
+      </div>
+
+      <div class="qr-url" id="qr-url"></div>
+
+      <div class="qr-actions">
+        <button type="button" class="qr-action-btn" id="btn-qr-copy">COPY LINK</button>
+        <button type="button" class="qr-action-btn" id="btn-qr-native" hidden>SHARE...</button>
+        <button type="button" class="qr-action-btn qr-action-primary" id="btn-qr-close">DONE</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./src/main.js"></script>

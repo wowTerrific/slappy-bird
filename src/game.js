@@ -259,7 +259,7 @@ export class SlappyBirdGame {
     this.audio.playHit();
     this.audio.syncBgm(this.state, this.settings);
 
-    // Burst of Game Boy bonk stars / feathers
+    // Burst of retro bonk stars / feathers
     const cx = this.bird.x + 8;
     const cy = this.bird.y + 7;
     for (let i = 0; i < 8; i++) {
@@ -594,7 +594,7 @@ export class SlappyBirdGame {
   }
 
   // -------------------------------------------------------------------------
-  // Input Handling (Game Boy Button Mapping)
+  // Input Handling (Handheld Button Mapping)
   // -------------------------------------------------------------------------
 
   pressA() {
@@ -761,7 +761,7 @@ export class SlappyBirdGame {
       this.audio.playMenuMove();
       return;
     }
-    // Quick-cycle Game Boy palettes with SELECT anywhere else!
+    // Quick-cycle monochrome palettes with SELECT anywhere else!
     this.cyclePalette(1);
     this.audio.playMenuMove();
   }
@@ -835,7 +835,7 @@ export class SlappyBirdGame {
   }
 
   /**
-   * Direct tap/click on the 160x144 Game Boy LCD canvas.
+   * Direct tap/click on the 160x144 retro LCD canvas.
    * Supports direct menu tapping on Title, Pause, Options, Stats, and instant
    * slapping during READY / PLAYING!
    */

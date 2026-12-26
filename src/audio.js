@@ -9,7 +9,7 @@ const NOTE = {
   C6: 1046.50, D6: 1174.66, E6: 1318.51,
 };
 
-// Cheerful 32-step (2-bar x 2) original Game Boy chiptune loop
+// Cheerful 32-step (2-bar x 2) retro 8-bit chiptune loop
 const BGM_MELODY = [
   NOTE.E5, NOTE.R, NOTE.G5, NOTE.A5, NOTE.G5, NOTE.R, NOTE.E5, NOTE.C5,
   NOTE.D5, NOTE.R, NOTE.F5, NOTE.E5, NOTE.D5, NOTE.R, NOTE.R,  NOTE.R,
@@ -25,10 +25,10 @@ const BGM_BASS = [
 ];
 
 /**
- * Authentic Game Boy DMG-01 style Web Audio synthesizer.
+ * Authentic 8-bit handheld style Web Audio synthesizer.
  * Uses pure square waves + LFSR-inspired white noise buffers (zero external assets).
  */
-export class GameBoyAudio {
+export class RetroAudio {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
@@ -136,7 +136,7 @@ export class GameBoyAudio {
   }
 
   // -------------------------------------------------------------------------
-  // Game Boy Sound Effects
+  // Retro 8-Bit Sound Effects
   // -------------------------------------------------------------------------
 
   playBootDing() {
@@ -167,7 +167,7 @@ export class GameBoyAudio {
       return;
     }
     if (characterId === 'dmg') {
-      // Pure crisp 8-bit Game Boy jump bleep!
+      // Pure crisp 8-bit handheld jump bleep!
       this._playTone({ freq: 294, endFreq: 660, duration: 0.09, volume: 0.26 });
       return;
     }

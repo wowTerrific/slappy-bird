@@ -21,6 +21,7 @@ import {
 import { drawBigScore, drawText, measureText } from '../src/font.js';
 import { Framebuffer } from '../src/framebuffer.js';
 import { SlappyBirdGame } from '../src/game.js';
+import { generateQRCode, rsComputeRemainder } from '../src/qrcode.js';
 import { renderGame } from '../src/renderer.js';
 import { CHARACTER_SPRITES } from '../src/sprites.js';
 import { SaveStorage, sanitizeSave } from '../src/storage.js';
@@ -373,4 +374,128 @@ test('Character Select navigates roster, persists choice in storage, and launche
   // Reload storage from same backend to confirm persistence
   const reloaded = new SaveStorage(backend);
   assert.equal(reloaded.data.settings.character, 'flushy');
+});
+
+test('Offline QR code encoder produces valid ISO/IEC 18004 matrix with exact RS parity and round-trip decode', () => {
+  const url = 'https://wowterrific.github.io/slappy-bird/';
+  const qr = generateQRCode(url);
+
+  // 42-byte URL fits Version 3 (29x29) at Error Correction M
+  assert.equal(qr.version, 3);
+  assert.equal(qr.size, 29);
+  assert.equal(qr.modules.length, 29);
+  assert.ok(qr.mask >= 0 && qr.mask <= 7);
+
+  const m = qr.modules;
+  const size = qr.size;
+
+  // 1. Verify all 3 finder patterns (7x7 outer ring + 3x3 dark core)
+  const checkFinder = (r0, c0) => {
+    for (let dr = 0; dr < 7; dr++) {
+      for (let dc = 0; dc < 7; dc++) {
+        const expected =
+          dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+          (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) ? 1 : 0;
+        assert.equal(m[r0 + dr][c0 + dc], expected, `Finder mismatch at (${r0 + dr},${c0 + dc})`);
+      }
+    }
+  };
+  checkFinder(0, 0);
+  checkFinder(0, size - 7);
+  checkFinder(size - 7, 0);
+
+  // 2. Verify dark module at (4*version + 9, 8) and alternating timing patterns
+  assert.equal(m[4 * qr.version + 9][8], 1);
+  for (let i = 8; i < size - 8; i++) {
+    assert.equal(m[6][i], i % 2 === 0 ? 1 : 0);
+    assert.equal(m[i][6], i % 2 === 0 ? 1 : 0);
+  }
+
+  // 3. Read both 15-bit format info copies and verify they match & decode to (EC=M=0, qr.mask)
+  const tlCoords = [
+    [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+    [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+  ];
+  let fmt1 = 0;
+  for (const [r, c] of tlCoords) fmt1 = (fmt1 << 1) | m[r][c];
+
+  let fmt2 = 0;
+  for (let i = 0; i < 7; i++) fmt2 = (fmt2 << 1) | m[size - 1 - i][8];
+  for (let i = 0; i < 8; i++) fmt2 = (fmt2 << 1) | m[8][size - 8 + i];
+
+  assert.equal(fmt1, fmt2, 'Both format information copies must be identical');
+  const unmaskedFmt = fmt1 ^ 0x5412;
+  const ecLevel = (unmaskedFmt >> 13) & 3;
+  const decodedMask = (unmaskedFmt >> 10) & 7;
+  assert.equal(ecLevel, 0, 'EC level should be M (00)');
+  assert.equal(decodedMask, qr.mask);
+
+  // 4. Unmask data modules in zig-zag order, check RS parity, and decode exact URL bytes!
+  const maskFns = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (_r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+  ];
+  const isFunc = (r, c) => {
+    if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 8) || (r >= size - 8 && c <= 8)) return true;
+    if (r === 6 || c === 6) return true;
+    // Version 3 alignment pattern centered at (22, 22)
+    if (r >= 20 && r <= 24 && c >= 20 && c <= 24) return true;
+    return false;
+  };
+
+  const bits = [];
+  let upward = true;
+  for (let rightCol = size - 1; rightCol >= 1; rightCol -= 2) {
+    if (rightCol === 6) rightCol = 5;
+    for (let step = 0; step < size; step++) {
+      const r = upward ? size - 1 - step : step;
+      for (let off = 0; off < 2; off++) {
+        const c = rightCol - off;
+        if (isFunc(r, c)) continue;
+        const rawBit = m[r][c];
+        bits.push(maskFns[decodedMask](r, c) ? rawBit ^ 1 : rawBit);
+      }
+    }
+    upward = !upward;
+  }
+
+  const codewords = new Uint8Array(70);
+  for (let i = 0; i < 70; i++) {
+    let b = 0;
+    for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k];
+    codewords[i] = b;
+  }
+
+  // Verify Reed-Solomon EC bytes match independently recomputed remainder
+  const dataPart = codewords.slice(0, 44);
+  const ecPart = codewords.slice(44, 70);
+  const expectedEc = rsComputeRemainder(dataPart, 26);
+  assert.deepEqual(Array.from(ecPart), Array.from(expectedEc));
+
+  // Decode Byte mode payload back to string
+  const dataBits = bits.slice(0, 44 * 8);
+  const readBits = (offset, len) => {
+    let v = 0;
+    for (let i = 0; i < len; i++) v = (v << 1) | dataBits[offset + i];
+    return v;
+  };
+  assert.equal(readBits(0, 4), 0b0100, 'Mode indicator must be Byte (0100)');
+  const payloadLen = readBits(4, 8);
+  assert.equal(payloadLen, url.length);
+  const decodedBytes = new Uint8Array(payloadLen);
+  for (let i = 0; i < payloadLen; i++) {
+    decodedBytes[i] = readBits(12 + i * 8, 8);
+  }
+  assert.equal(new TextDecoder().decode(decodedBytes), url);
+
+  // Also test multi-block Version 4/5/6 URLs encode cleanly without throwing
+  const longUrl = 'https://wowterrific.github.io/slappy-bird/?share=nearby&mode=classic&char=flushy';
+  const qrLong = generateQRCode(longUrl);
+  assert.ok(qrLong.version >= 4 && qrLong.version <= 6);
 });

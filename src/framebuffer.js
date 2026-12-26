@@ -1,7 +1,7 @@
 import { SCREEN_WIDTH, SCREEN_HEIGHT, SHADE_0, TRANSPARENT } from './constants.js';
 
 /**
- * 160x144 2-bit indexed pixel framebuffer mimicking the Game Boy DMG-01 PPU.
+ * 160x144 2-bit indexed pixel framebuffer mimicking a classic 8-bit handheld PPU.
  * Every pixel stores a shade index 0..3, ensuring zero anti-aliasing blur,
  * instant palette swaps, and 100% deterministic rendering in browser or Node.
  */
@@ -74,7 +74,7 @@ export class Framebuffer {
   }
 
   /**
-   * Classic Game Boy RPG/UI double-lined window box with optional drop shadow.
+   * Classic 8-bit RPG/UI double-lined window box with optional drop shadow.
    */
   drawWindow(x, y, w, h, { bg = 0, border = 3, inner = 1, shadow = true } = {}) {
     const ix = Math.floor(x);
@@ -138,7 +138,7 @@ export class Framebuffer {
   }
 
   /**
-   * Invert all pixels briefly (classic Game Boy hit-flash effect).
+   * Invert all pixels briefly (classic retro LCD hit-flash effect).
    */
   invert() {
     for (let i = 0; i < this.pixels.length; i++) {

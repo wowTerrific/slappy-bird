@@ -14,13 +14,14 @@ import {
 } from '../src/constants.js';
 import { Framebuffer } from '../src/framebuffer.js';
 import { SlappyBirdGame } from '../src/game.js';
+import { generateQRCode } from '../src/qrcode.js';
 import { renderGame } from '../src/renderer.js';
 import { CHARACTER_SPRITES } from '../src/sprites.js';
 import { SaveStorage } from '../src/storage.js';
 
 /**
  * Minimal zero-dependency PNG encoder (RGBA 8-bit) for crisp visual inspection
- * of our 160x144 Game Boy framebuffer frames!
+ * of our 160x144 retro LCD framebuffer frames!
  */
 function crc32(buf) {
   let c = 0xffffffff;
@@ -206,3 +207,27 @@ const sheetScaled = scaleNearest(sheetRgba, sheetW, sheetH, 5);
 const sheetPath = path.join(outDir, '10-all-characters-sheet.png');
 fs.writeFileSync(sheetPath, encodePng(sheetW * 5, sheetH * 5, sheetScaled));
 console.log(`Rendered ${sheetPath}`);
+
+// 11. Share Nearby QR Code preview (with 4-module quiet zone at 8x scale)
+const qr = generateQRCode('https://wowterrific.github.io/slappy-bird/');
+const quiet = 4;
+const modScale = 8;
+const qrTotal = qr.size + quiet * 2;
+const qrPx = qrTotal * modScale;
+const qrRgba = new Uint8ClampedArray(qrPx * qrPx * 4);
+for (let y = 0; y < qrPx; y++) {
+  const mr = Math.floor(y / modScale) - quiet;
+  for (let x = 0; x < qrPx; x++) {
+    const mc = Math.floor(x / modScale) - quiet;
+    const isDark = mr >= 0 && mr < qr.size && mc >= 0 && mc < qr.size && qr.modules[mr][mc] === 1;
+    const o = (y * qrPx + x) * 4;
+    if (isDark) {
+      qrRgba[o] = 15; qrRgba[o + 1] = 56; qrRgba[o + 2] = 15; qrRgba[o + 3] = 255;
+    } else {
+      qrRgba[o] = 247; qrRgba[o + 1] = 251; qrRgba[o + 2] = 232; qrRgba[o + 3] = 255;
+    }
+  }
+}
+const qrPath = path.join(outDir, '11-share-qr.png');
+fs.writeFileSync(qrPath, encodePng(qrPx, qrPx, qrRgba));
+console.log(`Rendered ${qrPath}`);
